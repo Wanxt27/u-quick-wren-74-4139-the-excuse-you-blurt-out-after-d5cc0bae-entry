@@ -62,6 +62,18 @@ function main(): void {
   if (written !== ENTRY_LINE + "\n") {
     throw new Error("entry.txt does not match the intended excuse");
   }
+  // Exactly one line: the gate judges a single line, so a second line
+  // sneaking in (from a stale file or a bad join) must fail here.
+  if (written.split("\n").filter((line) => line.length > 0).length !== 1) {
+    throw new Error("entry.txt must hold exactly one line");
+  }
+  // The file is the 104-character line plus its trailing newline: 105
+  // bytes, pinned so any accidental edit to the line fails loudly.
+  if (Buffer.byteLength(written, "utf8") !== 105) {
+    throw new Error(
+      `entry.txt must be 105 bytes, found ${Buffer.byteLength(written, "utf8")}`,
+    );
+  }
 }
 
 main();
