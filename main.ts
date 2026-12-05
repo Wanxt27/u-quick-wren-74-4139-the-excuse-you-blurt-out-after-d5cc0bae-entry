@@ -14,7 +14,7 @@
 //     disaster, it time-travels every user back seven years — and the
 //     speaker's first worry is the legal optics, not the data loss.
 //   - The joke is complete inside the line itself, in one sentence.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The single blurted excuse — 104 characters, one line.
@@ -48,8 +48,9 @@ function main(): void {
 
   mkdirSync(outDir, { recursive: true });
   // Only the known file is removed before the fresh write — the output
-  // directory itself is never deleted.
-  if (readFileSync(outFile, "utf8").length >= 0) {
+  // directory itself is never deleted. A first run has no stale file to
+  // remove, so the existence check guards the removal.
+  if (existsSync(outFile)) {
     rmSync(outFile);
   }
   writeFileSync(outFile, ENTRY_LINE + "\n", "utf8");
